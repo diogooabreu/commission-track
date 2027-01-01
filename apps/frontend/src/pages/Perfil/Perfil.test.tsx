@@ -19,7 +19,12 @@ vi.mock('react-router-dom', async () => {
 const mockLogout = vi.fn()
 vi.mock('../../stores/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: 'user-1', name: 'Maria', email: 'maria@test.com', role: 'CLIENT' },
+    user: {
+      id: 'user-1',
+      name: 'Maria',
+      email: 'maria@test.com',
+      role: 'CLIENT',
+    },
     logout: mockLogout,
   }),
 }))
@@ -69,15 +74,23 @@ describe('Perfil', () => {
     expect(screen.getByText('ARTIST')).toBeInTheDocument()
 
     expect(screen.getByPlaceholderText(/novo nome/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /editar perfil/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /trocar senha/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /excluir conta/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /editar perfil/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /trocar senha/i }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /excluir conta/i }),
+    ).toBeInTheDocument()
   })
 
   it('edits user name successfully', async () => {
     mock = new MockAdapter(api)
     mock.onGet('/users/me').reply(200, userMe)
-    mock.onPatch('/users/user-1').reply(200, { id: 'user-1', name: 'Novo Nome' })
+    mock
+      .onPatch('/users/user-1')
+      .reply(200, { id: 'user-1', name: 'Novo Nome' })
 
     renderPage()
 
@@ -89,11 +102,15 @@ describe('Perfil', () => {
     await userEvent.clear(input)
     await userEvent.type(input, 'Novo Nome')
 
-    await userEvent.click(screen.getByRole('button', { name: /editar perfil/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /editar perfil/i }),
+    )
 
     await waitFor(() => {
       expect(mock.history.patch).toHaveLength(1)
-      expect(JSON.parse(mock.history.patch[0].data)).toEqual({ name: 'Novo Nome' })
+      expect(JSON.parse(mock.history.patch[0].data)).toEqual({
+        name: 'Novo Nome',
+      })
     })
     expect(screen.getByText('Novo Nome')).toBeInTheDocument()
   })
@@ -112,7 +129,9 @@ describe('Perfil', () => {
       expect(screen.getByText('Maria Artista')).toBeInTheDocument()
     })
 
-    await userEvent.click(screen.getByRole('button', { name: /excluir conta/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /excluir conta/i }),
+    )
 
     expect(confirmSpy).toHaveBeenCalled()
     expect(mock.history.delete).toHaveLength(1)
@@ -133,7 +152,9 @@ describe('Perfil', () => {
       expect(screen.getByText('Maria Artista')).toBeInTheDocument()
     })
 
-    await userEvent.click(screen.getByRole('button', { name: /editar perfil/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /editar perfil/i }),
+    )
 
     await waitFor(() => {
       expect(screen.getByText(/erro ao atualizar perfil/i)).toBeInTheDocument()

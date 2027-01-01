@@ -4,7 +4,10 @@ interface StatusBadgeProps {
   status: CommissionStatus
 }
 
-const statusConfig: Record<CommissionStatus, { label: string; className: string }> = {
+const statusConfig: Record<
+  CommissionStatus,
+  { label: string; className: string }
+> = {
   [CommissionStatus.PENDING]: {
     label: 'Pendente',
     className: 'bg-yellow-100 text-yellow-800',

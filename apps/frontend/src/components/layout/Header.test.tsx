@@ -33,7 +33,16 @@ describe('Header', () => {
 
   it('shows artist nav links when authenticated as ARTIST', () => {
     localStorage.setItem('token', 'fake-token')
-    localStorage.setItem('user', JSON.stringify({ id: '1', name: 'Artista', email: 'a@a.com', role: Role.ARTIST, createdAt: '2024-01-01' }))
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: '1',
+        name: 'Artista',
+        email: 'a@a.com',
+        role: Role.ARTIST,
+        createdAt: '2024-01-01',
+      }),
+    )
 
     renderWithRouter()
     expect(screen.getByText('Painel')).toBeInTheDocument()
@@ -45,7 +54,16 @@ describe('Header', () => {
 
   it('shows client nav links when authenticated as CLIENT', () => {
     localStorage.setItem('token', 'fake-token')
-    localStorage.setItem('user', JSON.stringify({ id: '2', name: 'Cliente', email: 'c@c.com', role: Role.CLIENT, createdAt: '2024-01-01' }))
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: '2',
+        name: 'Cliente',
+        email: 'c@c.com',
+        role: Role.CLIENT,
+        createdAt: '2024-01-01',
+      }),
+    )
 
     renderWithRouter()
     expect(screen.getByText('Minhas Comissões')).toBeInTheDocument()

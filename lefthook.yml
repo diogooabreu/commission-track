@@ -1,0 +1,37 @@
+pre-push:
+  parallel: true
+  jobs:
+    - name: backend
+      group:
+        piped: true
+        jobs:
+          - name: prisma generate
+            run: npm exec -w apps/backend -- prisma generate
+            env:
+              DATABASE_URL: postgresql://dummy:placeholder@localhost:5432/hook
+          - name: format:check
+            run: npm run format:check -w apps/backend
+          - name: lint
+            run: npm run lint -w apps/backend
+          - name: typecheck
+            run: npm run typecheck -w apps/backend
+          - name: test
+            run: npm run test -w apps/backend
+            env:
+              JWT_SECRET: lefthook-local-test-secret
+          - name: build
+            run: npm run build -w apps/backend
+    - name: frontend
+      group:
+        piped: true
+        jobs:
+          - name: format:check
+            run: npm run format:check -w apps/frontend
+          - name: lint
+            run: npm run lint -w apps/frontend
+          - name: typecheck
+            run: npm run typecheck -w apps/frontend
+          - name: test
+            run: npm run test -w apps/frontend
+          - name: build
+            run: npm run build -w apps/frontend

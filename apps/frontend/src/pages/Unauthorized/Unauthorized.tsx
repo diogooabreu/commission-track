@@ -19,7 +19,9 @@ export function Unauthorized() {
           <path d="M7 11V7a5 5 0 0 1 10 0v4" />
         </svg>
       </div>
-      <h1 className="font-display text-2xl font-bold text-on-surface">Acesso negado</h1>
+      <h1 className="font-display text-2xl font-bold text-on-surface">
+        Acesso negado
+      </h1>
       <p className="mt-2 text-tertiary">
         Você não tem permissão para acessar esta página.
       </p>

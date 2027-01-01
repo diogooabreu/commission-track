@@ -48,7 +48,10 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/cliente/comissoes/1']}>
       <Routes>
-        <Route path="/cliente/comissoes/:id" element={<ClienteComissaoDetalhes />} />
+        <Route
+          path="/cliente/comissoes/:id"
+          element={<ClienteComissaoDetalhes />}
+        />
       </Routes>
     </MemoryRouter>,
   )
@@ -74,7 +77,9 @@ describe('ClienteComissaoDetalhes', () => {
     await waitFor(() => {
       expect(screen.getByText('Retrato Digital')).toBeInTheDocument()
     })
-    expect(screen.getByText(/Ilustração digital em alta resolução/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Ilustração digital em alta resolução/),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Carlos Artista/)).toBeInTheDocument()
     expect(screen.getByText(/150\.00/)).toBeInTheDocument()
     expect(screen.getByText('Em andamento')).toBeInTheDocument()
@@ -106,7 +111,10 @@ describe('ClienteComissaoDetalhes', () => {
   })
 
   it('shows waiting message when commission is PENDING', async () => {
-    const pendingCommission = { ...commission, status: CommissionStatus.PENDING }
+    const pendingCommission = {
+      ...commission,
+      status: CommissionStatus.PENDING,
+    }
 
     mock = new MockAdapter(api)
     mock.onGet('/commissions/1').reply(200, pendingCommission)
@@ -120,7 +128,10 @@ describe('ClienteComissaoDetalhes', () => {
   })
 
   it('shows refused message when commission is CANCELLED', async () => {
-    const cancelledCommission = { ...commission, status: CommissionStatus.CANCELLED }
+    const cancelledCommission = {
+      ...commission,
+      status: CommissionStatus.CANCELLED,
+    }
 
     mock = new MockAdapter(api)
     mock.onGet('/commissions/1').reply(200, cancelledCommission)

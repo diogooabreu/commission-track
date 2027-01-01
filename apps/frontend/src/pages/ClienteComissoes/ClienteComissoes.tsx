@@ -7,9 +7,15 @@ import type { Commission } from '../../types/api'
 
 function getStatusCounts(commissions: Commission[]) {
   const total = commissions.length
-  const pending = commissions.filter(c => c.status === CommissionStatus.PENDING).length
-  const inProgress = commissions.filter(c => c.status === CommissionStatus.IN_PROGRESS).length
-  const completed = commissions.filter(c => c.status === CommissionStatus.COMPLETED).length
+  const pending = commissions.filter(
+    (c) => c.status === CommissionStatus.PENDING,
+  ).length
+  const inProgress = commissions.filter(
+    (c) => c.status === CommissionStatus.IN_PROGRESS,
+  ).length
+  const completed = commissions.filter(
+    (c) => c.status === CommissionStatus.COMPLETED,
+  ).length
   return { total, pending, inProgress, completed }
 }
 
@@ -19,7 +25,8 @@ export function ClienteComissoes() {
   const [apiError, setApiError] = useState('')
 
   useEffect(() => {
-    api.get<Commission[]>('/commissions')
+    api
+      .get<Commission[]>('/commissions')
       .then(({ data }) => setCommissions(data))
       .catch(() => setApiError('Erro ao carregar comissões. Tente novamente.'))
       .finally(() => setIsLoading(false))
@@ -65,19 +72,27 @@ export function ClienteComissoes() {
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Total</p>
-          <p className="font-display text-2xl font-bold text-on-surface">{counts.total}</p>
+          <p className="font-display text-2xl font-bold text-on-surface">
+            {counts.total}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Pendentes</p>
-          <p className="font-display text-2xl font-bold text-yellow-600">{counts.pending}</p>
+          <p className="font-display text-2xl font-bold text-yellow-600">
+            {counts.pending}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Em andamento</p>
-          <p className="font-display text-2xl font-bold text-blue-600">{counts.inProgress}</p>
+          <p className="font-display text-2xl font-bold text-blue-600">
+            {counts.inProgress}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Concluídas</p>
-          <p className="font-display text-2xl font-bold text-green-600">{counts.completed}</p>
+          <p className="font-display text-2xl font-bold text-green-600">
+            {counts.completed}
+          </p>
         </div>
       </div>
 
@@ -90,7 +105,7 @@ export function ClienteComissoes() {
         </div>
       ) : (
         <div className="space-y-3">
-          {commissions.map(commission => (
+          {commissions.map((commission) => (
             <div
               key={commission.id}
               className="flex items-center justify-between rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card"
@@ -106,8 +121,10 @@ export function ClienteComissoes() {
                   <StatusBadge status={commission.status} />
                 </div>
                 <p className="mt-1 text-sm text-tertiary">
-                  Artista: {commission.artist?.name ?? '---'} &middot; R$ {Number(commission.price).toFixed(2)}
-                  {commission.deadline && ` · Prazo: ${new Date(commission.deadline).toLocaleDateString('pt-BR')}`}
+                  Artista: {commission.artist?.name ?? '---'} &middot; R${' '}
+                  {Number(commission.price).toFixed(2)}
+                  {commission.deadline &&
+                    ` · Prazo: ${new Date(commission.deadline).toLocaleDateString('pt-BR')}`}
                 </p>
               </div>
             </div>

@@ -18,7 +18,9 @@ vi.mock('../../stores/AuthContext', () => ({
     login: vi.fn(),
     logout: vi.fn(),
   }),
-  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  AuthProvider: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
 }))
 
 function renderCadastro() {
@@ -28,7 +30,10 @@ function renderCadastro() {
         <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/login" element={<div>Login Page</div>} />
         <Route path="/artista/painel" element={<div>Painel do Artista</div>} />
-        <Route path="/cliente/comissoes" element={<div>Comissões Cliente</div>} />
+        <Route
+          path="/cliente/comissoes"
+          element={<div>Comissões Cliente</div>}
+        />
       </Routes>
     </MemoryRouter>,
   )
@@ -45,7 +50,9 @@ describe('Cadastro', () => {
     expect(screen.getByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Senha')).toBeInTheDocument()
     expect(screen.getByLabelText('Tipo de conta')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /criar conta/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /criar conta/i }),
+    ).toBeInTheDocument()
   })
 
   it('has link to login', () => {
@@ -91,7 +98,10 @@ describe('Cadastro', () => {
     await userEvent.type(screen.getByLabelText('Nome'), 'Novo Usuário')
     await userEvent.type(screen.getByLabelText('Email'), 'novo@teste.com')
     await userEvent.type(screen.getByLabelText('Senha'), 'Senha123')
-    await userEvent.selectOptions(screen.getByLabelText('Tipo de conta'), Role.CLIENT)
+    await userEvent.selectOptions(
+      screen.getByLabelText('Tipo de conta'),
+      Role.CLIENT,
+    )
     await userEvent.click(screen.getByRole('button', { name: /criar conta/i }))
     await waitFor(() => {
       expect(mockRegister).toHaveBeenCalledWith({

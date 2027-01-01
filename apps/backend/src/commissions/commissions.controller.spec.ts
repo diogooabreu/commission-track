@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Request } from 'express';
 import { CommissionsController } from './commissions.controller';
 import { CommissionsService } from './commissions.service';
+import { CommissionStatus } from './dto/update-commission-status.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Role } from '../users/dto/create-user.dto';
@@ -130,7 +131,7 @@ describe('CommissionsController', () => {
     it('should call service.updateStatus with status and userId', async () => {
       const user = { id: 'artist-uuid' };
       const req = { user };
-      const dto = { status: 'IN_PROGRESS' };
+      const dto = { status: CommissionStatus.IN_PROGRESS };
       const expected = { id: 'uuid-1', status: 'IN_PROGRESS' };
       mockService.updateStatus.mockResolvedValue(expected);
 

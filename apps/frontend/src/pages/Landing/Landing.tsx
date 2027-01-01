@@ -20,7 +20,8 @@ export function Landing() {
           Conectando artistas e clientes.
         </p>
         <p className="mt-2 text-sm text-tertiary">
-          Gerencie comissões, acompanhe prazos e organize entregas em um só lugar.
+          Gerencie comissões, acompanhe prazos e organize entregas em um só
+          lugar.
         </p>
 
         <div className="mt-8 flex items-center justify-center gap-4">
@@ -134,7 +135,8 @@ export function Landing() {
 
       <footer className="mx-auto mt-24 max-w-7xl border-t border-[#e5e4e7] px-4 py-8 text-center sm:mt-32">
         <p className="text-sm text-tertiary">
-          &copy; {new Date().getFullYear()} CommissionTrack. Todos os direitos reservados.
+          &copy; {new Date().getFullYear()} CommissionTrack. Todos os direitos
+          reservados.
         </p>
       </footer>
     </div>
