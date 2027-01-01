@@ -26,8 +26,9 @@ export function ClienteNovaComissao() {
   const [errors, setErrors] = useState<FieldErrors>({})
 
   useEffect(() => {
-    api.get<User[]>('/users')
-      .then(({ data }) => setArtists(data.filter(u => u.role === 'ARTIST')))
+    api
+      .get<User[]>('/users')
+      .then(({ data }) => setArtists(data.filter((u) => u.role === 'ARTIST')))
       .catch(() => setApiError('Erro ao carregar artistas.'))
       .finally(() => setIsLoadingArtists(false))
   }, [])

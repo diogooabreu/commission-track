@@ -13,8 +13,14 @@ function renderWithProviders(path: string, ui: React.ReactElement) {
           <Route path="/protegida" element={ui} />
           <Route path="/login" element={<div>Login Page</div>} />
           <Route path="/unauthorized" element={<div>Unauthorized Page</div>} />
-          <Route path="/artista/painel" element={<div>Painel do Artista</div>} />
-          <Route path="/cliente/comissoes" element={<div>Comissões Cliente</div>} />
+          <Route
+            path="/artista/painel"
+            element={<div>Painel do Artista</div>}
+          />
+          <Route
+            path="/cliente/comissoes"
+            element={<div>Comissões Cliente</div>}
+          />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -41,7 +47,16 @@ describe('ProtectedRoute', () => {
 
   it('redirects to /unauthorized when role does not match', async () => {
     localStorage.setItem('token', 'fake-token')
-    localStorage.setItem('user', JSON.stringify({ id: '1', name: 'Test', email: 'test@test.com', role: Role.ARTIST, createdAt: '2024-01-01' }))
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: '1',
+        name: 'Test',
+        email: 'test@test.com',
+        role: Role.ARTIST,
+        createdAt: '2024-01-01',
+      }),
+    )
 
     renderWithProviders(
       '/protegida',
@@ -57,7 +72,16 @@ describe('ProtectedRoute', () => {
 
   it('renders children when authenticated with matching role', () => {
     localStorage.setItem('token', 'fake-token')
-    localStorage.setItem('user', JSON.stringify({ id: '1', name: 'Test', email: 'test@test.com', role: Role.ARTIST, createdAt: '2024-01-01' }))
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: '1',
+        name: 'Test',
+        email: 'test@test.com',
+        role: Role.ARTIST,
+        createdAt: '2024-01-01',
+      }),
+    )
 
     renderWithProviders(
       '/protegida',

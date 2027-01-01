@@ -4,9 +4,7 @@ export function NotFound() {
   return (
     <div className="mx-auto mt-24 max-w-md px-4 text-center">
       <h1 className="font-display text-7xl font-bold text-primary">404</h1>
-      <p className="mt-4 text-lg text-tertiary">
-        Página não encontrada
-      </p>
+      <p className="mt-4 text-lg text-tertiary">Página não encontrada</p>
       <p className="mt-2 text-sm text-tertiary">
         A página que você procura não existe ou foi removida.
       </p>

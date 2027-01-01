@@ -248,8 +248,12 @@ Checklist:
 Evidência:
 
 ```text
-Link: https://github.com/diogooabreu/commission-track/tree/feature/backend-crud-tdd/apps/backend/src
+Link: https://github.com/diogooabreu/commission-track/tree/develop/apps/backend/src
+Link: https://github.com/diogooabreu/commission-track/tree/develop/apps/frontend/src
+Link: https://github.com/diogooabreu/commission-track/actions
 ```
+
+Nota de evidência: backend com Jest (10 suítes, 77 testes) via `npm run test -w apps/backend` e frontend com Vitest + Testing Library (21 arquivos, 110 testes) via `npm run test -w apps/frontend` (o `package.json` da raiz não tem script `test` genérico). Ambas as suítes executam automaticamente nos jobs `backend` e `frontend` da CI do GitHub Actions (`.github/workflows/ci.yml`) e também localmente antes de cada push pelo hook `pre-push` do Lefthook (`lefthook.yml`).
 
 ---
 
@@ -362,8 +366,12 @@ Checklist:
 Evidência:
 
 ```text
-Link:
+Link: https://github.com/diogooabreu/commission-track/blob/develop/.github/workflows/ci.yml
+Link: https://github.com/diogooabreu/commission-track/blob/develop/lefthook.yml
+Link: https://github.com/diogooabreu/commission-track/actions
 ```
+
+Nota de evidência: o workflow roda em `pull_request`, em `push` para `develop`/`main` e por disparo manual (`workflow_dispatch`), com dois jobs em paralelo (`backend` e `frontend`) que executam Prettier (`format:check`), ESLint sem `--fix` (`lint`), `typecheck` (incluindo testes), testes (`test`: Jest e Vitest) e `build`. Localmente, o hook `pre-push` do Lefthook bloqueia o próprio `git push` quando qualquer dessas verificações falha (verificado com teste real de push para remote local: push com erro abortado com código de saída `1` e nenhuma ref enviada). No GitHub, qualquer falha no workflow deixa o status do PR vermelho; para bloquear também o botão de merge da plataforma, recomenda-se ativar *Require status checks to pass* selecionando os checks `backend` e `frontend` nas regras de branch de `develop` e `main` (Settings → Rules ou Branches), após a primeira execução do novo workflow.
 
 ---
 

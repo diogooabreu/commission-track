@@ -1,7 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  type ReactNode,
+} from 'react'
 import api from '../services/api'
-import type { User, LoginRequest, RegisterRequest, LoginResponse } from '../types/api'
+import type {
+  User,
+  LoginRequest,
+  RegisterRequest,
+  LoginResponse,
+} from '../types/api'
 
 interface AuthState {
   user: User | null
@@ -40,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   })
 
   const login = useCallback(async (data: LoginRequest) => {
-    setState(prev => ({ ...prev, isLoading: true }))
+    setState((prev) => ({ ...prev, isLoading: true }))
     try {
       const { data: res } = await api.post<LoginResponse>('/auth/login', data)
       localStorage.setItem('token', res.accessToken)
@@ -50,13 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setState({ user: userRes, token: res.accessToken, isLoading: false })
     } catch (error) {
-      setState(prev => ({ ...prev, isLoading: false }))
+      setState((prev) => ({ ...prev, isLoading: false }))
       throw error
     }
   }, [])
 
   const register = useCallback(async (data: RegisterRequest) => {
-    setState(prev => ({ ...prev, isLoading: true }))
+    setState((prev) => ({ ...prev, isLoading: true }))
     try {
       await api.post('/auth/register', data)
 
@@ -71,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setState({ user: userRes, token: loginRes.accessToken, isLoading: false })
     } catch (error) {
-      setState(prev => ({ ...prev, isLoading: false }))
+      setState((prev) => ({ ...prev, isLoading: false }))
       throw error
     }
   }, [])

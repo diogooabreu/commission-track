@@ -45,6 +45,15 @@ Projeto acadêmico para a disciplina **Tópicos Especiais em Engenharia de Softw
 - Axios (interceptors de token JWT e de extração do payload `data` do envelope da API)
 - Testes com Vitest + Testing Library
 
+### Qualidade, Testes e Automação
+
+- **ESLint:** análise estática de código nos dois workspaces (`lint` somente verifica; `lint:fix` aplica correções voluntariamente)
+- **Prettier:** padronização de formatação (`format` e `format:check`; integrado ao ESLint no backend e com `.prettierrc` dedicado no frontend)
+- **TypeScript (`typecheck`):** checagem de tipos completa, incluindo arquivos de teste (`tsconfig.typecheck.json`)
+- **Jest e Vitest + Testing Library:** suítes automatizadas de backend e frontend
+- **Lefthook:** gerenciador de Git hooks com validação automática no `pre-push` local antes de cada `git push` (Prettier, ESLint, typecheck, testes e build)
+- **GitHub Actions:** integração contínua remota em Pull Requests, pushes em `develop`/`main` e execução manual
+
 ---
 
 ## Arquitetura do Projeto
@@ -62,7 +71,8 @@ commission-track/
 │   ├── prd.md            # Product Requirements Document
 │   ├── sdd.md            # Software Design Document e contrato da API
 │   └── checklist.md      # Acompanhamento dos IDs de avaliação
-├── .github/workflows/    # Pipeline de CI
+├── .github/workflows/    # Pipeline de CI (GitHub Actions)
+├── lefthook.yml          # Configuração do hook local pre-push (Lefthook)
 └── package.json          # Scripts raiz do monorepo
 ```
 
@@ -136,7 +146,7 @@ CANCELLED
 
 ### Pré-requisitos
 
-- **Node.js 22 LTS** recomendado (é a versão usada na CI e em que ambas as suítes de teste rodam sem ajustes extras) e npm. Versões mais novas do Node (ex.: Node 24/26) expõem um `localStorage` nativo global que pode interferir no `jsdom` e fazer a suíte Vitest falhar sem `--localstorage-file`
+- **Node.js 22 LTS** recomendado (é a versão usada na CI) e npm. As suítes de teste também funcionam em versões mais recentes do Node (ex.: Node 24/26): `apps/frontend/vitest.config.ts` já passa `execArgv: ['--no-experimental-webstorage']` aos workers do Vitest quando o Node suporta a flag (Node >= 22.4), desativando o `localStorage` nativo experimental do Node para que o `jsdom` forneça o seu próprio `localStorage` — não é preciso configurar `--localstorage-file` manualmente
 - Um projeto/banco criado no **Neon** (PostgreSQL na nuvem)
 
 ### 1 — Clonar o repositório
@@ -148,10 +158,18 @@ cd commission-track
 
 ### 2 — Instalar dependências
 
-Execute na **raiz** do monorepo (o `npm install` instala as dependências dos dois workspaces):
+Execute na **raiz** do monorepo (o `npm install` instala as dependências de produção e desenvolvimento dos dois workspaces, incluindo Prettier e Lefthook):
 
 ```bash
 npm install
+```
+
+Esse comando também instala automaticamente o **Git hook local `pre-push`** do Lefthook em `.git/hooks/`. Além do `postinstall` do próprio pacote, o `package.json` da raiz possui um script `prepare` que invoca o instalador do Lefthook quando não estamos em CI (`CI` ausente), com `NODE_ENV` diferente de `production` e em um clone com `.git` — isso garante a instalação dos hooks mesmo em versões recentes do npm (como npm 11.21+) configuradas para pular `postinstall` de pacotes de terceiros fora da allowlist (`allowScripts`). O script nunca interrompe o `npm install` se algo falhar e não roda em ambientes de CI/produção.
+
+Se precisar instalar ou reinstalar os hooks manualmente na sua máquina, execute na raiz:
+
+```bash
+npx lefthook install
 ```
 
 ### 3 — Criar e obter o banco no Neon
@@ -230,42 +248,89 @@ npm run dev:web
 
 ## Testes e Qualidade de Software
 
+A validação de qualidade usa as mesmas ferramentas nos dois ambientes: **Prettier** (formatação), **ESLint** (análise estática), **TypeScript** (`typecheck` completo), **Jest/Vitest** (testes) e **build de produção** — executadas localmente pelo **Lefthook** (`pre-push`) e remotamente pelo **GitHub Actions** (CI).
+
 ### Comandos por workspace
 
-Como o `package.json` da raiz não possui script `test` genérico, execute os testes indicando o workspace. Para o backend, rode `npx prisma generate` previamente em `apps/backend` (passo 5 do Quick Start) — sem o Prisma Client gerado, o Jest falha ao importar `@prisma/client` mesmo com mocks:
+Como o `package.json` da raiz não possui script `test` ou `build` genérico, execute indicando o workspace (`-w apps/...`). Para o backend, rode `npx prisma generate` previamente em `apps/backend` (passo 5 do Quick Start) — sem o Prisma Client gerado, Jest, ESLint type-aware e `tsc` falham ao resolver tipos de `@prisma/client` mesmo com mocks:
 
 ```bash
-# Testes unitários do backend (Jest — não exigem banco real)
+# Testes (Jest no backend — não exigem banco real — e Vitest no frontend)
 npm run test -w apps/backend
-
-# Testes do frontend (Vitest + Testing Library)
 npm run test -w apps/frontend
 
-# Lint
+# ESLint — SOMENTE verifica, não altera arquivos
 npm run lint -w apps/backend
 npm run lint -w apps/frontend
 
-# Build de produção (compilação + checagem de tipos)
+# ESLint — corrige problemas automaticamente quando você quiser (uso manual)
+npm run lint:fix -w apps/backend
+npm run lint:fix -w apps/frontend
+
+# Prettier — verifica formatação (sem modificar) e aplica formatação
+npm run format:check -w apps/backend
+npm run format:check -w apps/frontend
+npm run format -w apps/backend
+npm run format -w apps/frontend
+
+# Checagem de tipos TypeScript incluindo arquivos de teste (sem emitir arquivos)
+npm run typecheck -w apps/backend
+npm run typecheck -w apps/frontend
+
+# Build de produção
 npm run build -w apps/backend
 npm run build -w apps/frontend
 ```
 
-Obs.: `npm run lint -w apps/backend` executa o ESLint com `--fix`.
+Observações:
+- O script `lint` do backend **não usa mais `--fix`**: ele falha em qualquer violação de ESLint/Prettier em vez de corrigir silenciosamente. Para corrigir automaticamente, use `lint:fix` ou `format` de propósito. No backend, o ESLint já verifica Prettier via `eslint-plugin-prettier`; no frontend, Prettier roda separadamente com as regras de `apps/frontend/.prettierrc` (`singleQuote`, sem `semi`).
+- `typecheck` usa `tsconfig.typecheck.json` em cada workspace (com `noEmit` e `incremental` desativados): no backend inclui os `*.spec.ts` que o build exclui; no frontend inclui também os `*.test.ts`/`*.test.tsx` (com tipos de `vitest/globals` e `@testing-library/jest-dom`), além de `vite.config.ts` via `tsconfig.node.json`.
 
 ### Cobertura dos testes
 
-- **Backend (Jest):** controllers, services, guards (`RolesGuard`), strategy JWT, fluxos de auth e validação de permissões — com `PrismaService` mockado.
-- **Frontend (Vitest + Testing Library):** páginas, componentes de UI, layout, proteção de rotas por role e interceptors do Axios (`axios-mock-adapter`).
+- **Backend (Jest):** 10 suítes e **77 testes** cobrindo controllers, services, guards (`RolesGuard`), strategy JWT, fluxos de auth e validação de permissões — com `PrismaService` mockado (não acessam banco real).
+- **Frontend (Vitest + Testing Library):** 21 arquivos e **110 testes** cobrindo páginas, componentes de UI, layout, proteção de rotas por role e interceptors do Axios (`axios-mock-adapter`).
+
+### Git Hooks locais (Lefthook)
+
+O arquivo **`lefthook.yml`** na raiz configura o hook **`pre-push`** (único hook ativo). Antes de qualquer `git push`, ele executa os dois blocos **em paralelo** (`parallel: true`), cada um com etapas **sequenciais** que param no primeiro erro daquele grupo (`group` com `piped: true`):
+
+- **Grupo `backend`:** `prisma generate` (via `npm exec -w apps/backend -- prisma generate`, com `DATABASE_URL` fictícia apenas para gerar o client, sem conectar no banco) → `format:check` → `lint` → `typecheck` → `test` (com `JWT_SECRET` de teste) → `build`.
+- **Grupo `frontend`:** `format:check` → `lint` → `typecheck` → `test` → `build`.
+
+Pontos importantes:
+
+- **Suíte completa, não só arquivos do push:** como uma alteração em um módulo compartilhado pode quebrar testes ou tipos de arquivos não modificados, o hook valida o projeto inteiro (normalmente ~25 segundos na máquina local).
+- **Variáveis isoladas:** `DATABASE_URL` e `JWT_SECRET` definidos em `env` de um job do Lefthook valem apenas para aquela etapa e não alteram seu `.env` nem vazam para os demais passos.
+- **Como testar sem dar push:**
+  ```bash
+  npx lefthook run pre-push
+  ```
+- **Como reinstalar/validar a configuração:**
+  ```bash
+  npx lefthook install
+  npx lefthook validate
+  ```
+- **Como pular o hook em uma emergência:** `git push --no-verify` (ou `LEFTHOOK=0 git push`). Hooks locais ficam em `.git/hooks` (não versionados) e são uma conveniência de desenvolvimento — a CI remota no GitHub continua validando o código independentemente deles.
 
 ### Integração Contínua (GitHub Actions)
 
-O workflow `.github/workflows/ci.yml` é executado em eventos de `push` e possui três jobs:
+O workflow **`.github/workflows/ci.yml`** é disparado em:
 
-1. `lint-backend`: `npm ci`, `prisma generate` (com `DATABASE_URL` fictícia para geração do client) e `npm run lint -w apps/backend`.
-2. `lint-frontend`: `npm ci` e `npm run lint -w apps/frontend`.
-3. `test`: `npm ci`, `prisma generate` e `npm run test -w apps/backend` (com `JWT_SECRET` de teste).
+- **`pull_request`:** em qualquer Pull Request aberto ou atualizado (independentemente da branch de destino);
+- **`push`:** apenas para as branches `develop` e `main`;
+- **`workflow_dispatch`:** disparo manual pela interface do GitHub Actions.
 
-Atualmente a CI **não** executa os testes do frontend (Vitest) nem o build de produção.
+Restringir `push` a `develop`/`main` evita executar dois pipelines idênticos para o mesmo commit quando ele é enviado para uma branch que já possui Pull Request aberto — os pushes em branches de trabalho já são verificados localmente pelo Lefthook e remotamente pelo gatilho de `pull_request`.
+
+O workflow roda com `env: LEFTHOOK: 0` (garantindo que hooks locais nunca sejam executados nos runners, além do `CI=true` nativo do GitHub Actions) e tem **dois jobs em paralelo** (`backend` e `frontend`), ambos em `ubuntu-latest` com Node **22** e **`cache: 'npm'`** no `actions/setup-node@v4` (acelera `npm ci`):
+
+1. **`backend`:** `npm ci` → `prisma generate` em `apps/backend` (`DATABASE_URL` dummy) → `format:check` → `lint` → `typecheck` → `test` (`JWT_SECRET` dummy) → `build`.
+2. **`frontend`:** `npm ci` → `format:check` → `lint` → `typecheck` → `test` (Vitest) → `build`.
+
+Qualquer falha em Prettier, ESLint, `typecheck`, testes ou build reprova o job e marca o workflow com status vermelho no Pull Request.
+
+> **Para bloquear o merge no GitHub quando a CI falhar (recomendado):** além do status vermelho do PR, é preciso exigir os status checks nas configurações do repositório. Após a primeira execução deste workflow no GitHub (para que os checks apareçam na lista), acesse **Settings → Rules (Rulesets)** ou **Settings → Branches**, crie/edite uma regra para `develop` (e outra para `main`), marque **Require status checks to pass before merging** e adicione os checks **`backend`** e **`frontend`**. Opcionalmente, marque *Require branches to be up to date before merging*.
 
 ---
 

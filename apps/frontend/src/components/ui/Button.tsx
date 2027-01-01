@@ -39,7 +39,9 @@ export function Button({
         variantStyles[variant],
         sizeStyles[size],
         fullWidth ? 'w-full' : '',
-        disabled || isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+        disabled || isLoading
+          ? 'opacity-50 cursor-not-allowed'
+          : 'cursor-pointer',
         className,
       ].join(' ')}
       disabled={disabled || isLoading}

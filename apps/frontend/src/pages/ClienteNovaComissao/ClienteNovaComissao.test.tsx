@@ -16,8 +16,20 @@ vi.mock('react-router-dom', async () => {
 })
 
 const artists = [
-  { id: 'art-1', name: 'Ana Artista', email: 'ana@test.com', role: 'ARTIST', createdAt: '2024-01-01' },
-  { id: 'art-2', name: 'Bob Artista', email: 'bob@test.com', role: 'ARTIST', createdAt: '2024-02-01' },
+  {
+    id: 'art-1',
+    name: 'Ana Artista',
+    email: 'ana@test.com',
+    role: 'ARTIST',
+    createdAt: '2024-01-01',
+  },
+  {
+    id: 'art-2',
+    name: 'Bob Artista',
+    email: 'bob@test.com',
+    role: 'ARTIST',
+    createdAt: '2024-02-01',
+  },
 ]
 
 let mock: MockAdapter
@@ -57,7 +69,9 @@ describe('ClienteNovaComissao', () => {
     expect(screen.getByLabelText(/preço/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/prazo/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/artista/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /criar comissão/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /criar comissão/i }),
+    ).toBeInTheDocument()
   })
 
   it('shows validation errors for empty required fields', async () => {
@@ -70,12 +84,16 @@ describe('ClienteNovaComissao', () => {
       expect(screen.getByLabelText(/título/i)).toBeInTheDocument()
     })
 
-    await userEvent.click(screen.getByRole('button', { name: /criar comissão/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /criar comissão/i }),
+    )
 
     expect(screen.getByText(/título é obrigatório/i)).toBeInTheDocument()
     expect(screen.getByText(/descrição é obrigatória/i)).toBeInTheDocument()
     expect(screen.getByText(/preço é obrigatório/i)).toBeInTheDocument()
-    expect(screen.getAllByText(/selecione um artista/i).length).toBeGreaterThanOrEqual(1)
+    expect(
+      screen.getAllByText(/selecione um artista/i).length,
+    ).toBeGreaterThanOrEqual(1)
   })
 
   it('submits the form successfully and redirects', async () => {
@@ -90,12 +108,17 @@ describe('ClienteNovaComissao', () => {
     })
 
     await userEvent.type(screen.getByLabelText(/título/i), 'Nova Ilustração')
-    await userEvent.type(screen.getByLabelText(/descrição/i), 'Quero uma ilustração do meu gato')
+    await userEvent.type(
+      screen.getByLabelText(/descrição/i),
+      'Quero uma ilustração do meu gato',
+    )
     await userEvent.type(screen.getByLabelText(/preço/i), '150')
     await userEvent.type(screen.getByLabelText(/prazo/i), '2026-08-15')
     await userEvent.selectOptions(screen.getByLabelText(/artista/i), 'art-1')
 
-    await userEvent.click(screen.getByRole('button', { name: /criar comissão/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /criar comissão/i }),
+    )
 
     await waitFor(() => {
       expect(mock.history.post).toHaveLength(1)
@@ -123,11 +146,16 @@ describe('ClienteNovaComissao', () => {
     })
 
     await userEvent.type(screen.getByLabelText(/título/i), 'Nova Ilustração')
-    await userEvent.type(screen.getByLabelText(/descrição/i), 'Quero uma ilustração')
+    await userEvent.type(
+      screen.getByLabelText(/descrição/i),
+      'Quero uma ilustração',
+    )
     await userEvent.type(screen.getByLabelText(/preço/i), '150')
     await userEvent.selectOptions(screen.getByLabelText(/artista/i), 'art-1')
 
-    await userEvent.click(screen.getByRole('button', { name: /criar comissão/i }))
+    await userEvent.click(
+      screen.getByRole('button', { name: /criar comissão/i }),
+    )
 
     await waitFor(() => {
       expect(screen.getByText(/erro ao criar comissão/i)).toBeInTheDocument()

@@ -9,7 +9,8 @@ export function ArtistaClientes() {
   const [search, setSearch] = useState('')
 
   useEffect(() => {
-    api.get<User[]>('/users/clients')
+    api
+      .get<User[]>('/users/clients')
       .then(({ data }) => setUsers(data))
       .catch(() => setApiError('Erro ao carregar clientes. Tente novamente.'))
       .finally(() => setIsLoading(false))
@@ -18,7 +19,8 @@ export function ArtistaClientes() {
   function handleRetry() {
     setIsLoading(true)
     setApiError('')
-    api.get<User[]>('/users/clients')
+    api
+      .get<User[]>('/users/clients')
       .then(({ data }) => setUsers(data))
       .catch(() => setApiError('Erro ao carregar clientes. Tente novamente.'))
       .finally(() => setIsLoading(false))
@@ -28,7 +30,7 @@ export function ArtistaClientes() {
     if (!window.confirm(`Deseja mesmo excluir "${name}"?`)) return
     try {
       await api.delete(`/users/${id}`)
-      setUsers(prev => prev.filter(u => u.id !== id))
+      setUsers((prev) => prev.filter((u) => u.id !== id))
     } catch {
       setApiError('Erro ao excluir usuário.')
     }
@@ -37,8 +39,9 @@ export function ArtistaClientes() {
   const filtered = useMemo(() => {
     if (!search.trim()) return users
     const q = search.toLowerCase()
-    return users.filter(u =>
-      u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
+    return users.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
     )
   }, [users, search])
 
@@ -87,12 +90,14 @@ export function ArtistaClientes() {
       {filtered.length === 0 ? (
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-12 text-center">
           <p className="text-tertiary">
-            {search ? 'Nenhum cliente encontrado para esta busca.' : 'Nenhum cliente encontrado.'}
+            {search
+              ? 'Nenhum cliente encontrado para esta busca.'
+              : 'Nenhum cliente encontrado.'}
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map(user => (
+          {filtered.map((user) => (
             <div
               key={user.id}
               className="flex items-center justify-between rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card"
@@ -107,7 +112,8 @@ export function ArtistaClientes() {
                     {user.role}
                   </span>
                   <span className="text-xs text-tertiary">
-                    Cadastro: {new Date(user.createdAt).toLocaleDateString('pt-BR')}
+                    Cadastro:{' '}
+                    {new Date(user.createdAt).toLocaleDateString('pt-BR')}
                   </span>
                 </div>
               </div>

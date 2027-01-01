@@ -7,7 +7,10 @@ interface ProtectedRouteProps {
   allowedRoles?: Role[]
 }
 
-export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+export function ProtectedRoute({
+  children,
+  allowedRoles,
+}: ProtectedRouteProps) {
   const { isAuthenticated, user } = useAuth()
 
   if (!isAuthenticated) {

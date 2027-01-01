@@ -14,7 +14,9 @@ afterEach(() => {
 
 describe('api response interceptor', () => {
   it('unwraps success envelope', async () => {
-    mock.onPost('/test').reply(201, { success: true, data: { accessToken: 'abc' } })
+    mock
+      .onPost('/test')
+      .reply(201, { success: true, data: { accessToken: 'abc' } })
 
     const { data } = await api.post('/test')
     expect(data).toEqual({ accessToken: 'abc' })

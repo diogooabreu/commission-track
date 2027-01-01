@@ -16,7 +16,8 @@ export function Perfil() {
   const [isSaving, setIsSaving] = useState(false)
 
   useEffect(() => {
-    api.get<User>('/users/me')
+    api
+      .get<User>('/users/me')
       .then(({ data }) => {
         setProfile(data)
         setEditName(data.name)
@@ -32,8 +33,10 @@ export function Perfil() {
     setApiError('')
 
     try {
-      const { data } = await api.patch<User>(`/users/${profile.id}`, { name: editName.trim() })
-      setProfile(prev => prev ? { ...prev, name: data.name } : null)
+      const { data } = await api.patch<User>(`/users/${profile.id}`, {
+        name: editName.trim(),
+      })
+      setProfile((prev) => (prev ? { ...prev, name: data.name } : null))
     } catch {
       setApiError('Erro ao atualizar perfil.')
     } finally {
@@ -43,7 +46,12 @@ export function Perfil() {
 
   async function handleDeleteAccount() {
     if (!profile) return
-    if (!window.confirm(`Tem certeza que deseja excluir sua conta "${profile.name}"? Esta ação é irreversível.`)) return
+    if (
+      !window.confirm(
+        `Tem certeza que deseja excluir sua conta "${profile.name}"? Esta ação é irreversível.`,
+      )
+    )
+      return
 
     try {
       await api.delete(`/users/${profile.id}`)
@@ -86,7 +94,7 @@ export function Perfil() {
 
   const initials = profile.name
     .split(' ')
-    .map(w => w[0])
+    .map((w) => w[0])
     .join('')
     .toUpperCase()
     .slice(0, 2)
@@ -119,7 +127,8 @@ export function Perfil() {
             {profile.role}
           </span>
           <p className="mt-4 text-xs text-tertiary">
-            Membro desde {new Date(profile.createdAt).toLocaleDateString('pt-BR')}
+            Membro desde{' '}
+            {new Date(profile.createdAt).toLocaleDateString('pt-BR')}
           </p>
         </div>
 
