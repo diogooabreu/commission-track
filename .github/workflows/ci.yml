@@ -1,44 +1,62 @@
 name: CI
 
-on: push
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+env:
+  LEFTHOOK: 0
 
 jobs:
-  lint-backend:
+  backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npx prisma generate
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Prisma Client
+        run: npx prisma generate
         working-directory: apps/backend
         env:
           DATABASE_URL: postgresql://dummy:placeholder@localhost:5432/ci
-      - run: npm run lint -w apps/backend
-
-  lint-frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run lint -w apps/frontend
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npx prisma generate
-        working-directory: apps/backend
-        env:
-          DATABASE_URL: postgresql://dummy:placeholder@localhost:5432/ci
-      - run: npm run test -w apps/backend
+      - name: Check Prettier formatting
+        run: npm run format:check -w apps/backend
+      - name: Run ESLint
+        run: npm run lint -w apps/backend
+      - name: Run TypeScript typecheck
+        run: npm run typecheck -w apps/backend
+      - name: Run Jest tests
+        run: npm run test -w apps/backend
         env:
           JWT_SECRET: ci-secret-for-testing-only
+      - name: Build backend
+        run: npm run build -w apps/backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Check Prettier formatting
+        run: npm run format:check -w apps/frontend
+      - name: Run ESLint
+        run: npm run lint -w apps/frontend
+      - name: Run TypeScript typecheck
+        run: npm run typecheck -w apps/frontend
+      - name: Run Vitest tests
+        run: npm run test -w apps/frontend
+      - name: Build frontend
+        run: npm run build -w apps/frontend
