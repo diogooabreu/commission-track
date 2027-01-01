@@ -8,7 +8,8 @@
   ],
   "scripts": {
     "dev:api": "npm run start:dev -w apps/backend",
-    "dev:web": "npm run start:dev -w apps/frontend"
+    "dev:web": "npm run start:dev -w apps/frontend",
+    "prepare": "node -e \"const fs=require('node:fs');if(!process.env.CI&&process.env.NODE_ENV!=='production'&&fs.existsSync('.git')&&fs.existsSync('node_modules/lefthook/get-exe.js')){const {getExePath}=require('./node_modules/lefthook/get-exe');const r=require('node:child_process').spawnSync(getExePath(),['install'],{cwd:process.cwd(),stdio:'inherit'});if(r.error||r.status!==0)console.warn('Aviso: nao foi possivel instalar o hook do Lefthook automaticamente. Rode npx lefthook install.')}\""
   },
   "keywords": [
     "nestjs",
@@ -17,6 +18,7 @@
   ],
   "author": "Diogo Nery de Abreu",
   "license": "UNLICENSED",
-  "dependencies": {},
-  "devDependencies": {}
+  "devDependencies": {
+    "lefthook": "^2.3.3"
+  }
 }
