@@ -26,7 +26,9 @@ describe('Landing', () => {
 
   it('renders hero subtitle', () => {
     renderLanding()
-    expect(screen.getByText(/conectando artistas e clientes/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/conectando artistas e clientes/i),
+    ).toBeInTheDocument()
   })
 
   it('has call-to-action buttons for unauthenticated users', () => {

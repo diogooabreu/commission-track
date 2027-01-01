@@ -11,9 +11,15 @@ function getErrorMessage(): string {
 
 function getStatusCounts(commissions: Commission[]) {
   const total = commissions.length
-  const pending = commissions.filter(c => c.status === CommissionStatus.PENDING).length
-  const inProgress = commissions.filter(c => c.status === CommissionStatus.IN_PROGRESS).length
-  const completed = commissions.filter(c => c.status === CommissionStatus.COMPLETED).length
+  const pending = commissions.filter(
+    (c) => c.status === CommissionStatus.PENDING,
+  ).length
+  const inProgress = commissions.filter(
+    (c) => c.status === CommissionStatus.IN_PROGRESS,
+  ).length
+  const completed = commissions.filter(
+    (c) => c.status === CommissionStatus.COMPLETED,
+  ).length
   return { total, pending, inProgress, completed }
 }
 
@@ -24,7 +30,8 @@ export function ArtistaPainel() {
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   useEffect(() => {
-    api.get<Commission[]>('/commissions')
+    api
+      .get<Commission[]>('/commissions')
       .then(({ data }) => setCommissions(data))
       .catch(() => setApiError(getErrorMessage()))
       .finally(() => setIsLoading(false))
@@ -33,7 +40,8 @@ export function ArtistaPainel() {
   function handleRetry() {
     setIsLoading(true)
     setApiError('')
-    api.get<Commission[]>('/commissions')
+    api
+      .get<Commission[]>('/commissions')
       .then(({ data }) => setCommissions(data))
       .catch(() => setApiError(getErrorMessage()))
       .finally(() => setIsLoading(false))
@@ -43,8 +51,8 @@ export function ArtistaPainel() {
     setUpdatingId(id)
     try {
       await api.patch(`/commissions/${id}/status`, { status })
-      setCommissions(prev =>
-        prev.map(c => (c.id === id ? { ...c, status } : c)),
+      setCommissions((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, status } : c)),
       )
     } catch {
       setApiError('Erro ao atualizar status.')
@@ -100,19 +108,27 @@ export function ArtistaPainel() {
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Total</p>
-          <p className="font-display text-2xl font-bold text-on-surface">{counts.total}</p>
+          <p className="font-display text-2xl font-bold text-on-surface">
+            {counts.total}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Pendentes</p>
-          <p className="font-display text-2xl font-bold text-yellow-600">{counts.pending}</p>
+          <p className="font-display text-2xl font-bold text-yellow-600">
+            {counts.pending}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Em andamento</p>
-          <p className="font-display text-2xl font-bold text-blue-600">{counts.inProgress}</p>
+          <p className="font-display text-2xl font-bold text-blue-600">
+            {counts.inProgress}
+          </p>
         </div>
         <div className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card">
           <p className="text-sm text-tertiary">Concluídas</p>
-          <p className="font-display text-2xl font-bold text-green-600">{counts.completed}</p>
+          <p className="font-display text-2xl font-bold text-green-600">
+            {counts.completed}
+          </p>
         </div>
       </div>
 
@@ -125,7 +141,7 @@ export function ArtistaPainel() {
         </div>
       ) : (
         <div className="space-y-3">
-          {commissions.map(commission => (
+          {commissions.map((commission) => (
             <div
               key={commission.id}
               className="flex items-center justify-between rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card"
@@ -141,22 +157,31 @@ export function ArtistaPainel() {
                   <StatusBadge status={commission.status} />
                 </div>
                 <p className="mt-1 text-sm text-tertiary">
-                  Cliente: {commission.client?.name ?? '---'} &middot; R$ {Number(commission.price).toFixed(2)}
-                  {commission.deadline && ` · Prazo: ${new Date(commission.deadline).toLocaleDateString('pt-BR')}`}
+                  Cliente: {commission.client?.name ?? '---'} &middot; R${' '}
+                  {Number(commission.price).toFixed(2)}
+                  {commission.deadline &&
+                    ` · Prazo: ${new Date(commission.deadline).toLocaleDateString('pt-BR')}`}
                 </p>
               </div>
 
               <select
                 value={commission.status}
                 onChange={(e) =>
-                  handleStatusChange(commission.id, e.target.value as CommissionStatus)
+                  handleStatusChange(
+                    commission.id,
+                    e.target.value as CommissionStatus,
+                  )
                 }
                 disabled={updatingId === commission.id}
                 className="ml-4 rounded-sm border border-[#e5e4e7] bg-surface px-2 py-1.5 text-sm text-on-surface focus:outline-2 focus:outline-offset-1 focus:outline-primary"
               >
                 <option value={CommissionStatus.PENDING}>Pendente</option>
-                <option value={CommissionStatus.IN_PROGRESS}>Em andamento</option>
-                <option value={CommissionStatus.WAITING_PAYMENT}>Aguardando pagamento</option>
+                <option value={CommissionStatus.IN_PROGRESS}>
+                  Em andamento
+                </option>
+                <option value={CommissionStatus.WAITING_PAYMENT}>
+                  Aguardando pagamento
+                </option>
                 <option value={CommissionStatus.COMPLETED}>Concluído</option>
                 <option value={CommissionStatus.CANCELLED}>Cancelado</option>
               </select>

@@ -28,20 +28,30 @@ function App() {
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
 
-            <Route element={<ProtectedRoute allowedRoles={[Role.ARTIST, Role.CLIENT]} />}>
+            <Route
+              element={
+                <ProtectedRoute allowedRoles={[Role.ARTIST, Role.CLIENT]} />
+              }
+            >
               <Route path="/perfil" element={<Perfil />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={[Role.ARTIST]} />}>
               <Route path="/artista/painel" element={<ArtistaPainel />} />
               <Route path="/artista/clientes" element={<ArtistaClientes />} />
-              <Route path="/artista/comissoes/:id" element={<ArtistaComissaoDetalhes />} />
+              <Route
+                path="/artista/comissoes/:id"
+                element={<ArtistaComissaoDetalhes />}
+              />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={[Role.CLIENT]} />}>
               <Route path="/cliente/comissoes" element={<ClienteComissoes />} />
               <Route path="/cliente/nova" element={<ClienteNovaComissao />} />
-              <Route path="/cliente/comissoes/:id" element={<ClienteComissaoDetalhes />} />
+              <Route
+                path="/cliente/comissoes/:id"
+                element={<ClienteComissaoDetalhes />}
+              />
             </Route>
 
             <Route path="*" element={<NotFound />} />

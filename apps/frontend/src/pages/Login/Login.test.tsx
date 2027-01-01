@@ -17,7 +17,9 @@ vi.mock('../../stores/AuthContext', () => ({
     register: vi.fn(),
     logout: vi.fn(),
   }),
-  AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  AuthProvider: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
 }))
 
 function renderLogin() {
@@ -27,7 +29,10 @@ function renderLogin() {
         <Route path="/login" element={<Login />} />
         <Route path="/cadastro" element={<div>Cadastro Page</div>} />
         <Route path="/artista/painel" element={<div>Painel do Artista</div>} />
-        <Route path="/cliente/comissoes" element={<div>Comissões Cliente</div>} />
+        <Route
+          path="/cliente/comissoes"
+          element={<div>Comissões Cliente</div>}
+        />
       </Routes>
     </MemoryRouter>,
   )

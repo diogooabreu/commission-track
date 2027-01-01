@@ -14,7 +14,10 @@ export function Header() {
   return (
     <header className="bg-surface border-b border-[#e5e4e7]">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="/" className="font-display text-xl font-bold text-primary no-underline">
+        <Link
+          to="/"
+          className="font-display text-xl font-bold text-primary no-underline"
+        >
           CommissionTrack
         </Link>
 

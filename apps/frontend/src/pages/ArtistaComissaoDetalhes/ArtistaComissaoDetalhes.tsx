@@ -31,13 +31,16 @@ export function ArtistaComissaoDetalhes() {
         setDeliveries(deliveriesRes.data)
       })
       .catch(() => {
-        if (!cancelled) setApiError('Erro ao carregar comissão. Tente novamente.')
+        if (!cancelled)
+          setApiError('Erro ao carregar comissão. Tente novamente.')
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false)
       })
 
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   async function handleStatusChange(newStatus: CommissionStatus) {
@@ -45,7 +48,7 @@ export function ArtistaComissaoDetalhes() {
     setUpdating(true)
     try {
       await api.patch(`/commissions/${id}/status`, { status: newStatus })
-      setCommission(prev => prev ? { ...prev, status: newStatus } : null)
+      setCommission((prev) => (prev ? { ...prev, status: newStatus } : null))
     } catch {
       setApiError('Erro ao atualizar status.')
     } finally {
@@ -65,7 +68,7 @@ export function ArtistaComissaoDetalhes() {
         notes: deliveryNotes.trim() || undefined,
         commissionId: id,
       })
-      setDeliveries(prev => [...prev, data])
+      setDeliveries((prev) => [...prev, data])
       setDeliveryFileUrl('')
       setDeliveryNotes('')
     } catch {
@@ -125,27 +128,35 @@ export function ArtistaComissaoDetalhes() {
 
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Cliente</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Cliente
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               {commission.client?.name ?? '---'}
             </p>
           </div>
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Valor</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Valor
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               R$ {Number(commission.price).toFixed(2)}
             </p>
           </div>
           {commission.deadline && (
             <div>
-              <p className="text-xs text-tertiary uppercase tracking-wide">Prazo</p>
+              <p className="text-xs text-tertiary uppercase tracking-wide">
+                Prazo
+              </p>
               <p className="text-sm font-semibold text-on-surface">
                 {new Date(commission.deadline).toLocaleDateString('pt-BR')}
               </p>
             </div>
           )}
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Criada em</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Criada em
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               {commission.createdAt
                 ? new Date(commission.createdAt).toLocaleDateString('pt-BR')
@@ -163,7 +174,9 @@ export function ArtistaComissaoDetalhes() {
               <div className="flex gap-3">
                 <button
                   type="button"
-                  onClick={() => handleStatusChange(CommissionStatus.IN_PROGRESS)}
+                  onClick={() =>
+                    handleStatusChange(CommissionStatus.IN_PROGRESS)
+                  }
                   disabled={updating}
                   className="cursor-pointer rounded-sm bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-50"
                 >
@@ -172,7 +185,11 @@ export function ArtistaComissaoDetalhes() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm('Tem certeza que deseja recusar esta comissão?')) {
+                    if (
+                      window.confirm(
+                        'Tem certeza que deseja recusar esta comissão?',
+                      )
+                    ) {
                       handleStatusChange(CommissionStatus.CANCELLED)
                     }
                   }}
@@ -194,12 +211,18 @@ export function ArtistaComissaoDetalhes() {
               <select
                 id="status-select"
                 value={commission.status}
-                onChange={(e) => handleStatusChange(e.target.value as CommissionStatus)}
+                onChange={(e) =>
+                  handleStatusChange(e.target.value as CommissionStatus)
+                }
                 disabled={updating}
                 className="rounded-sm border border-[#e5e4e7] bg-surface px-3 py-2 text-sm text-on-surface focus:outline-2 focus:outline-offset-1 focus:outline-primary"
               >
-                <option value={CommissionStatus.IN_PROGRESS}>Em andamento</option>
-                <option value={CommissionStatus.WAITING_PAYMENT}>Aguardando pagamento</option>
+                <option value={CommissionStatus.IN_PROGRESS}>
+                  Em andamento
+                </option>
+                <option value={CommissionStatus.WAITING_PAYMENT}>
+                  Aguardando pagamento
+                </option>
                 <option value={CommissionStatus.COMPLETED}>Concluído</option>
                 <option value={CommissionStatus.CANCELLED}>Cancelado</option>
               </select>
@@ -249,7 +272,7 @@ export function ArtistaComissaoDetalhes() {
           </div>
         ) : (
           <div className="space-y-3">
-            {deliveries.map(delivery => (
+            {deliveries.map((delivery) => (
               <div
                 key={delivery.id}
                 className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card"
@@ -265,7 +288,9 @@ export function ArtistaComissaoDetalhes() {
                       Ver arquivo
                     </a>
                     {delivery.notes && (
-                      <p className="mt-1 text-sm text-tertiary">{delivery.notes}</p>
+                      <p className="mt-1 text-sm text-tertiary">
+                        {delivery.notes}
+                      </p>
                     )}
                   </div>
                   <p className="text-xs text-tertiary">

@@ -41,7 +41,10 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/artista/comissoes/1']}>
       <Routes>
-        <Route path="/artista/comissoes/:id" element={<ArtistaComissaoDetalhes />} />
+        <Route
+          path="/artista/comissoes/:id"
+          element={<ArtistaComissaoDetalhes />}
+        />
       </Routes>
     </MemoryRouter>,
   )
@@ -105,8 +108,12 @@ describe('ArtistaComissaoDetalhes', () => {
     await waitFor(() => {
       expect(screen.getByRole('combobox')).toBeInTheDocument()
     })
-    expect(screen.queryByRole('button', { name: /aceitar/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /recusar/i })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /aceitar/i }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /recusar/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows error message on API failure', async () => {
@@ -134,7 +141,9 @@ describe('ArtistaComissaoDetalhes', () => {
 
     expect(screen.getByPlaceholderText(/url do arquivo/i)).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/observações/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /adicionar entrega/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: /adicionar entrega/i }),
+    ).toBeInTheDocument()
   })
 
   it('creates delivery and updates the list', async () => {
@@ -158,9 +167,17 @@ describe('ArtistaComissaoDetalhes', () => {
 
     mock.onPost('/deliveries').reply(201, newDelivery)
 
-    await userEvent.type(screen.getByPlaceholderText(/url do arquivo/i), 'https://cdn.example.com/art.png')
-    await userEvent.type(screen.getByPlaceholderText(/observações/i), 'Versão final')
-    await userEvent.click(screen.getByRole('button', { name: /adicionar entrega/i }))
+    await userEvent.type(
+      screen.getByPlaceholderText(/url do arquivo/i),
+      'https://cdn.example.com/art.png',
+    )
+    await userEvent.type(
+      screen.getByPlaceholderText(/observações/i),
+      'Versão final',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: /adicionar entrega/i }),
+    )
 
     await waitFor(() => {
       expect(screen.getByText('Versão final')).toBeInTheDocument()
@@ -181,8 +198,13 @@ describe('ArtistaComissaoDetalhes', () => {
 
     mock.onPost('/deliveries').reply(500)
 
-    await userEvent.type(screen.getByPlaceholderText(/url do arquivo/i), 'https://cdn.example.com/art.png')
-    await userEvent.click(screen.getByRole('button', { name: /adicionar entrega/i }))
+    await userEvent.type(
+      screen.getByPlaceholderText(/url do arquivo/i),
+      'https://cdn.example.com/art.png',
+    )
+    await userEvent.click(
+      screen.getByRole('button', { name: /adicionar entrega/i }),
+    )
 
     await waitFor(() => {
       expect(screen.getByText(/erro ao adicionar entrega/i)).toBeInTheDocument()

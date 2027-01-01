@@ -125,7 +125,10 @@ export function Login() {
 
       <p className="mt-6 text-center text-sm text-tertiary">
         Não tem conta?{' '}
-        <Link to="/cadastro" className="text-primary font-medium no-underline hover:underline">
+        <Link
+          to="/cadastro"
+          className="text-primary font-medium no-underline hover:underline"
+        >
           Cadastre-se
         </Link>
       </p>

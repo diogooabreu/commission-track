@@ -2,7 +2,11 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import api from '../../services/api'
 import { StatusBadge } from '../../components/ui/StatusBadge'
-import { CommissionStatus, type Commission, type Delivery } from '../../types/api'
+import {
+  CommissionStatus,
+  type Commission,
+  type Delivery,
+} from '../../types/api'
 
 export function ClienteComissaoDetalhes() {
   const { id } = useParams<{ id: string }>()
@@ -25,13 +29,16 @@ export function ClienteComissaoDetalhes() {
         setDeliveries(deliveriesRes.data)
       })
       .catch(() => {
-        if (!cancelled) setApiError('Erro ao carregar comissão. Tente novamente.')
+        if (!cancelled)
+          setApiError('Erro ao carregar comissão. Tente novamente.')
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false)
       })
 
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   if (isLoading) {
@@ -110,27 +117,35 @@ export function ClienteComissaoDetalhes() {
 
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Artista</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Artista
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               {commission.artist?.name ?? '---'}
             </p>
           </div>
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Valor</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Valor
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               R$ {Number(commission.price).toFixed(2)}
             </p>
           </div>
           {commission.deadline && (
             <div>
-              <p className="text-xs text-tertiary uppercase tracking-wide">Prazo</p>
+              <p className="text-xs text-tertiary uppercase tracking-wide">
+                Prazo
+              </p>
               <p className="text-sm font-semibold text-on-surface">
                 {new Date(commission.deadline).toLocaleDateString('pt-BR')}
               </p>
             </div>
           )}
           <div>
-            <p className="text-xs text-tertiary uppercase tracking-wide">Criada em</p>
+            <p className="text-xs text-tertiary uppercase tracking-wide">
+              Criada em
+            </p>
             <p className="text-sm font-semibold text-on-surface">
               {commission.createdAt
                 ? new Date(commission.createdAt).toLocaleDateString('pt-BR')
@@ -151,7 +166,7 @@ export function ClienteComissaoDetalhes() {
           </div>
         ) : (
           <div className="space-y-3">
-            {deliveries.map(delivery => (
+            {deliveries.map((delivery) => (
               <div
                 key={delivery.id}
                 className="rounded-sm border border-[#e5e4e7] bg-surface p-4 shadow-card"
@@ -167,7 +182,9 @@ export function ClienteComissaoDetalhes() {
                       Ver arquivo
                     </a>
                     {delivery.notes && (
-                      <p className="mt-1 text-sm text-tertiary">{delivery.notes}</p>
+                      <p className="mt-1 text-sm text-tertiary">
+                        {delivery.notes}
+                      </p>
                     )}
                   </div>
                   <p className="text-xs text-tertiary">
