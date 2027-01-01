@@ -28,6 +28,9 @@ yarn-error.log*
 .mcp.json
 .stitch.env
 
+# Local-only bug and technical backlog notes
+docs/known-issues.md
+
 # temp directory
 .temp
 .tmp
