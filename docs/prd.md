@@ -15,6 +15,7 @@ O sistema é composto por:
 - **Autenticação:** JWT com roles (`ARTIST` e `CLIENT`), Guards de role e validação de ownership
 - **Documentação da API:** Swagger (`@nestjs/swagger`)
 - **Testes:** Jest (backend, TDD assistido por IA) e Vitest + Testing Library (frontend)
+- **Qualidade e CI:** ESLint e Prettier (análise estática e formatação), checagem de tipos TypeScript incluindo testes, Lefthook (Git hook local `pre-push`) e GitHub Actions (CI em Pull Requests e pushes em `develop`/`main`)
 - **Deploy em nuvem:** banco no Neon, backend no Render e frontend na Vercel
 - **Estrutura:** monorepo com npm workspaces
 
@@ -395,11 +396,11 @@ npm run test -w apps/backend
 npm run test -w apps/frontend
 ```
 
-- ambas as suítes retornam código de saída de sucesso em ambiente compatível (Node 22 LTS, como na CI, com Prisma Client previamente gerado por `npx prisma generate`);
+- ambas as suítes retornam código de saída de sucesso tanto em Node 22 LTS (usado na CI) quanto em versões recentes do Node (ex.: Node 26), sem configuração manual de variáveis de ambiente (`NODE_OPTIONS`), bastando o Prisma Client previamente gerado por `npx prisma generate` para o backend;
 - cobertura de cenários de sucesso, erros de domínio (`401`, `403`, `404`, `409`) e validação/entradas inválidas;
-- testes automatizados executados em pipeline CI.
+- testes automatizados executados tanto na pipeline CI do GitHub Actions quanto localmente antes de cada `git push` pelo hook `pre-push` do Lefthook.
 
-> Status atual verificado na revisão: o backend possui 10 suítes / 77 testes Jest (passam integralmente após `npx prisma generate`, sem banco real) e o frontend possui 21 arquivos / 110 testes Vitest (passam com Node 22; num ambiente local com Node v26, o `localStorage` nativo do Node sem `--localstorage-file` interferiu no `jsdom` e causou falhas até rodar com `--localstorage-file` configurado). Na CI atual, apenas os testes do backend rodam em pipeline — incluir os testes do frontend na CI é evolução recomendada (ver US16).
+> Status verificado: o backend possui 10 suítes / 77 testes Jest (passam integralmente após `npx prisma generate`, sem banco real) e o frontend possui 21 arquivos / 110 testes Vitest. Para permitir execução direta em versões recentes do Node que expõem `localStorage` nativo global, `apps/frontend/vitest.config.ts` configura `execArgv` com `--no-experimental-webstorage` nos workers quando o Node suporta a flag (>= 22.4), fazendo o `jsdom` fornecer seu próprio `localStorage` — a suíte completa passa no Node 26 local sem `NODE_OPTIONS` e no Node 22 da CI. Além dos testes, os scripts `lint` (ESLint sem `--fix`), `format:check` (Prettier) e `typecheck` (TypeScript incluindo arquivos `*.spec.ts` / `*.test.ts(x)`) padronizam a verificação local e remota (ver US16).
 
 ---
 
@@ -484,21 +485,21 @@ Critérios de aceite:
 
 ---
 
-### US16 — CI com GitHub Actions (ID16)
+### US16 — CI com GitHub Actions e hooks locais (ID16)
 
 **Como** desenvolvedor  
-**Quero** validação automática em cada push  
-**Para** detectar erros de lint e de testes antes do merge.
+**Quero** validação automática antes do push e antes do merge  
+**Para** detectar erros de formatação, lint, tipos, testes e build antes de integrar mudanças.
 
 Critérios de aceite:
 
-- workflow `.github/workflows/ci.yml` configurado no GitHub Actions, disparado em eventos de `push`;
-- instalação reproduzível com `npm ci` e geração do Prisma Client antes dos testes do backend (Node 22, `ubuntu-latest`);
-- execução de lint do backend e lint do frontend em jobs separados (`lint-backend`, `lint-frontend`);
-- execução dos testes unitários do backend em job próprio (`test`);
-- pipeline falhando (status vermelho) quando qualquer job obrigatório falha.
+- workflow `.github/workflows/ci.yml` configurado no GitHub Actions, disparado em `pull_request` (qualquer alvo de PR), em `push` nas branches `develop` e `main` e manualmente (`workflow_dispatch`);
+- instalação reproduzível com `npm ci` em Node 22 (`ubuntu-latest`) com cache de dependências habilitado (`cache: 'npm'` no `actions/setup-node@v4`) e geração do Prisma Client com `DATABASE_URL` fictícia antes das checagens do backend;
+- dois jobs em paralelo (`backend` e `frontend`) executando Prettier (`format:check`), ESLint sem `--fix` (`lint`), checagem de tipos (`typecheck`, cobrindo também arquivos de teste), testes automatizados (`test`: Jest no backend e Vitest no frontend) e build de produção (`build`);
+- validação local complementar configurada via Lefthook (`lefthook.yml`) no hook `pre-push`, executando o mesmo conjunto de scripts por workspace antes de cada `git push`, com instalação automática dos hooks via script `prepare` da raiz;
+- pipeline falhando (status vermelho) quando qualquer etapa de qualquer job falha.
 
-> Ressalva conhecida do estado atual: o script `lint` do backend usa `eslint ... --fix` (`apps/backend/package.json`), que pode corrigir formatação no runner em vez de falhar; a CI não roda em `pull_request`, não executa os testes do frontend (Vitest) nem os builds de produção. Esses pontos são melhorias pendentes e não alteram a existência da pipeline básica do ID16.
+> Notas de operação: os scripts `lint` não modificam arquivos (`--fix` ficou restrito ao script voluntário `lint:fix`), evitando que a CI ou o hook passem silenciosamente por correção automática. O Lefthook roda apenas na máquina local e pode ser contornado manualmente (`git push --no-verify` ou `LEFTHOOK=0 git push`); por isso a CI remota permanece obrigatória como rede de segurança. Para que o GitHub bloqueie também o botão de merge de um Pull Request reprovado, é preciso marcar os status checks `backend` e `frontend` como obrigatórios (*Require status checks to pass before merging*) nas regras de branch (`Settings → Rules` ou `Branches`) de `develop` e `main`.
 
 ---
 
@@ -547,10 +548,10 @@ As regras deste PRD descrevem o **comportamento de negócio pretendido (alvo)**.
 
 O sistema é considerado bem-sucedido em sua etapa atual quando, de forma verificável:
 
-- **Build e tipos:** `npm run build -w apps/backend` e `npm run build -w apps/frontend` compilam sem erros;
-- **Testes:** `npm run test -w apps/backend` e `npm run test -w apps/frontend` passam integralmente (em ambiente compatível: Node 22 LTS e `npx prisma generate` executado, conforme nota na US11);
-- **Lint:** linters de backend e frontend executam sem erros bloqueantes na CI;
-- **CI:** workflow do GitHub Actions termina com status de sucesso nos pushes;
+- **Build e tipos:** `npm run build -w apps/backend` e `npm run build -w apps/frontend` compilam sem erros, e `npm run typecheck -w apps/backend` e `npm run typecheck -w apps/frontend` validam também os arquivos de teste;
+- **Testes:** `npm run test -w apps/backend` e `npm run test -w apps/frontend` passam integralmente (em Node 22 LTS — como na CI — e em versões recentes como Node 26, com `npx prisma generate` executado, conforme nota na US11);
+- **Qualidade estática:** `npm run lint` (ESLint sem `--fix`) e `npm run format:check` (Prettier) passam sem erros tanto localmente (via hook `pre-push` do Lefthook) quanto na CI;
+- **CI:** workflow do GitHub Actions termina com status de sucesso nos jobs `backend` e `frontend` em Pull Requests e pushes em `develop`/`main`;
 - **Persistência e regras:** migrations aplicadas no Neon, endpoints CRUD respondendo sob `/api/v1` com envelope padrão e regras de domínio (RN01–RN12) atendidas após correção das divergências da seção 8;
 - **Autenticação:** registro, login, proteção por JWT e por role funcionando nas rotas protegidas e no `ProtectedRoute` do frontend;
 - **Frontend integrado:** telas de artista e cliente consumindo a API com tratamento de carregamento e erro;
@@ -568,8 +569,8 @@ O sistema é considerado bem-sucedido em sua etapa atual quando, de forma verifi
 - Gestão de usuários/perfil, comissões (dados, valores, prazos e status) e entregas via URL;
 - Interface web React para visitantes, artistas e clientes integrada à API real;
 - Padronização de respostas e tratamento global de exceções;
-- Testes automatizados de backend (Jest) e frontend (Vitest);
-- CI com GitHub Actions (lint e testes de backend);
+- Testes automatizados de backend (Jest) e frontend (Vitest), com checagem de tipos completa (incluindo testes) e verificações Prettier/ESLint;
+- CI com GitHub Actions cobrindo Prettier, ESLint sem `--fix`, typecheck, testes e builds de backend e frontend, complementada por Git hook local `pre-push` (Lefthook);
 - Deploy do frontend na Vercel, backend no Render e banco PostgreSQL no Neon.
 
 ### 10.2 Fora de escopo nesta fase / evoluções futuras
